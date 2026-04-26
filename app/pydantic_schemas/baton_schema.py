@@ -37,6 +37,8 @@ class BatonResponse(BaseModel):
     baton_status: str
     lifecycle_stage: str
     risk_label: str
+    risk_score: int
+    documentation_completeness: int
 
     # handover / implementation details
     detailed_context: str | None = None

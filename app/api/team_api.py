@@ -66,6 +66,12 @@ def get_team_risk(
             if owner_unavailable or no_successors:
                 unassigned_baton_count += 1
 
+        total_baton_count = len(batons)
+        if total_baton_count == 0:
+            unassigned_baton_percentage = 0
+        else:
+            unassigned_baton_percentage = round((unassigned_baton_count / total_baton_count) * 100)
+
         # simple risk calculation
         availability_risk = 100 - staff_availability_percentage
         baton_risk = min(unassigned_baton_count * 20, 40)
@@ -81,6 +87,8 @@ def get_team_risk(
                 division_name=division.name if division else "Unknown",
                 staff_availability_percentage=staff_availability_percentage,
                 unassigned_baton_count=unassigned_baton_count,
+                total_baton_count=total_baton_count,
+                unassigned_baton_percentage=unassigned_baton_percentage,
                 delivery_delay_risk=delivery_delay_risk,
                 overall_risk_score=overall_risk_score,
             )

@@ -19,27 +19,132 @@ def determine_lifecycle_stage(baton: Baton) -> str:
     return "baton" if has_description and has_successors else "imported_ticket"
 
 
-def calculate_baton_risk_label(baton: Baton) -> str:
+def _normalize_text(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, (int, float)):
+        return str(value)
+    return ""
+
+
+def _normalize_string_list(value) -> list[str]:
+    if isinstance(value, list):
+        return [item.strip() for item in value if isinstance(item, str) and item.strip()]
+    if isinstance(value, str):
+        return [line.strip() for line in value.splitlines() if line.strip()]
+    return []
+
+
+def _has_related_systems_content(baton: Baton) -> bool:
+    if len(_normalize_string_list(baton.related_systems)) > 0:
+        return True
+    resources = baton.additional_resources or []
+    for resource in resources:
+        if not isinstance(resource, dict):
+            continue
+        if _normalize_text(resource.get("type")).lower() == "related_system" and _normalize_text(resource.get("title")):
+            return True
+    return False
+
+
+def documentation_completeness_percent(baton: Baton) -> int:
+    score = 0
+
+    description = _normalize_text(baton.description)
+    if len(description) >= 80:
+        score += 25
+    elif len(description) > 0:
+        score += min(25, round((len(description) / 80) * 25))
+
+    context = _normalize_text(baton.detailed_context)
+    if len(context) >= 60:
+        score += 20
+    elif len(context) > 0:
+        score += min(20, round((len(context) / 60) * 20))
+
+    if _has_related_systems_content(baton):
+        score += 20
+
+    if len(_normalize_string_list(baton.dependencies)) > 0:
+        score += 12
+
+    implementation = _normalize_text(baton.implementation_state).lower()
+    if implementation and implementation != "unknown":
+        score += 10
+
+    reconstruction_text = _normalize_text(baton.reconstruction_time).lower()
+    if reconstruction_text and reconstruction_text != "n/a":
+        score += 8
+
+    troubleshooting_notes = _normalize_text(baton.troubleshooting_notes)
+    resources = baton.additional_resources or []
+    has_runbook = any(
+        isinstance(resource, dict)
+        and _normalize_text(resource.get("type")).lower() in {"runbook", "guide", "architecture_diagram", "api_docs"}
+        for resource in resources
+    )
+    if troubleshooting_notes or has_runbook:
+        score += 5
+
+    return min(100, score)
+
+
+def calculate_baton_risk(baton: Baton) -> tuple[int, str]:
     status = normalize_baton_status(baton.baton_status)
-    if status == "done":
-        return "Low Risk"
+    doc_pct = documentation_completeness_percent(baton)
+    doc_gap_points = round((100 - doc_pct) * 0.30)
+    workflow_points = (
+        5
+        if status in {"done", "completed", "complete"}
+        else 18
+        if status == "in_progress"
+        else 40
+        if status in {"enrich_ticket", "enrich"}
+        else 78
+        if status in {"awaiting_handover", "handover_pending_approval"}
+        else 16
+    )
+    successor_count = len(baton.successor_ids or [])
+    successor_points = 24 if successor_count == 0 else 10 if successor_count == 1 else 0
+    reconstruction_text = _normalize_text(baton.reconstruction_time).lower()
+    reconstruction_points = (
+        6
+        if not reconstruction_text or reconstruction_text == "n/a"
+        else 0
+    )
+    score = min(100, doc_gap_points + workflow_points + successor_points + reconstruction_points)
+
+    if status in {"done", "completed", "complete"}:
+        return 12, "Low Risk"
+
     if status in {"awaiting_handover", "handover_pending_approval"}:
-        return "Critical Risk"
-    if status == "enrich_ticket":
-        return "High Risk"
+        score = max(score, 72)
+
     if status == "in_progress":
-        has_successors = bool(baton.successor_ids and len(baton.successor_ids) > 0)
-        has_description = bool(baton.description and baton.description.strip())
-        if has_successors and has_description:
-            return "Medium Risk"
-        return "High Risk"
-    return "Medium Risk"
+        if successor_count >= 2:
+            score = min(score, 34)
+        elif successor_count == 1:
+            score = min(max(score, 40), 62)
+        else:
+            score = max(score, 66)
+
+    if status in {"enrich_ticket", "enrich"} and successor_count == 0 and doc_pct >= 75:
+        score = min(max(score, 44), 64)
+
+    if score < 35:
+        return score, "Low Risk"
+    if score < 65:
+        return score, "Medium Risk"
+    return score, "High Risk"
 
 
 def build_baton_response(db: Session, baton: Baton) -> BatonResponse:
     project = db.query(Project).filter(Project.id == baton.project_id).first()
     owner = db.query(Person).filter(Person.id == baton.owner_id).first()
-    risk_label = calculate_baton_risk_label(baton)
+    risk_score, risk_label = calculate_baton_risk(baton)
+    documentation_completeness = documentation_completeness_percent(baton)
 
     return BatonResponse(
         id=baton.id,
@@ -66,6 +171,8 @@ def build_baton_response(db: Session, baton: Baton) -> BatonResponse:
         baton_status=baton.baton_status,
         lifecycle_stage=baton.lifecycle_stage,
         risk_label=risk_label,
+        risk_score=risk_score,
+        documentation_completeness=documentation_completeness,
 
         dependencies=baton.dependencies,
         related_systems=baton.related_systems,
