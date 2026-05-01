@@ -3,30 +3,23 @@ info:
   title: Relay API
   description: Relay backend API
   version: 1.0.0
-
 tags:
   - name: System
-    description: Service health/root endpoint
   - name: Auth
-    description: Demo login endpoint
   - name: Batons
-    description: Baton CRUD and workflow state updates
   - name: Teams
-    description: Team-level risk metrics
   - name: Divisions
-    description: Division-level risk metrics
   - name: Persons
-    description: Team member lookup and in-office updates
-
 paths:
   /:
     get:
-      tags: [System]
-      summary: Root health endpoint
-      operationId: root
+      tags:
+        - System
+      summary: Root
+      operationId: root__get
       responses:
         "200":
-          description: API is running
+          description: Successful Response
           content:
             application/json:
               schema:
@@ -34,14 +27,12 @@ paths:
                 properties:
                   message:
                     type: string
-                required:
-                  - message
-
   /auth/login:
     post:
-      tags: [Auth]
-      summary: Log in with demo credentials
-      operationId: loginUser
+      tags:
+        - Auth
+      summary: Login
+      operationId: login_auth_login_post
       requestBody:
         required: true
         content:
@@ -50,7 +41,7 @@ paths:
               $ref: "./components/auth.yaml#/LoginRequest"
       responses:
         "200":
-          description: Login successful
+          description: Successful Response
           content:
             application/json:
               schema:
@@ -61,41 +52,57 @@ paths:
             application/json:
               schema:
                 $ref: "./components/common.yaml#/Error"
-
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"
   /batons:
     get:
-      tags: [Batons]
-      summary: List batons (optional owner/project/team filters)
-      operationId: listBatons
+      tags:
+        - Batons
+      summary: List Batons
+      operationId: list_batons_batons_get
       parameters:
         - name: owner_id
           in: query
           required: false
           schema:
             type: integer
+            nullable: true
         - name: project_id
           in: query
           required: false
           schema:
             type: integer
+            nullable: true
         - name: team_id
           in: query
           required: false
           schema:
             type: integer
+            nullable: true
       responses:
         "200":
-          description: Matching batons
+          description: Successful Response
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "./components/baton.yaml#/Baton"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"
     post:
-      tags: [Batons]
-      summary: Create baton
-      operationId: createBaton
+      tags:
+        - Batons
+      summary: Create Baton
+      operationId: create_baton_batons_post
       requestBody:
         required: true
         content:
@@ -104,17 +111,23 @@ paths:
               $ref: "./components/baton.yaml#/BatonCreate"
       responses:
         "201":
-          description: Baton created
+          description: Successful Response
           content:
             application/json:
               schema:
                 $ref: "./components/baton.yaml#/Baton"
-
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"
   /batons/{baton_id}:
     get:
-      tags: [Batons]
-      summary: Get baton by id
-      operationId: getBaton
+      tags:
+        - Batons
+      summary: Get Baton
+      operationId: get_baton_batons__baton_id__get
       parameters:
         - name: baton_id
           in: path
@@ -123,7 +136,7 @@ paths:
             type: integer
       responses:
         "200":
-          description: Baton
+          description: Successful Response
           content:
             application/json:
               schema:
@@ -134,10 +147,17 @@ paths:
             application/json:
               schema:
                 $ref: "./components/common.yaml#/Error"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"
     patch:
-      tags: [Batons]
-      summary: Update baton
-      operationId: updateBaton
+      tags:
+        - Batons
+      summary: Update Baton
+      operationId: update_baton_batons__baton_id__patch
       parameters:
         - name: baton_id
           in: path
@@ -152,7 +172,7 @@ paths:
               $ref: "./components/baton.yaml#/BatonUpdate"
       responses:
         "200":
-          description: Updated baton
+          description: Successful Response
           content:
             application/json:
               schema:
@@ -163,75 +183,102 @@ paths:
             application/json:
               schema:
                 $ref: "./components/common.yaml#/Error"
-
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"
   /teams/risk:
     get:
-      tags: [Teams]
-      summary: Team risk metrics
-      operationId: getTeamRisk
+      tags:
+        - Teams
+      summary: Get Team Risk
+      operationId: get_team_risk_teams_risk_get
       parameters:
         - name: team_id
           in: query
           required: false
           schema:
             type: integer
+            nullable: true
       responses:
         "200":
-          description: Team risk rows
+          description: Successful Response
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/TeamRiskResponse"
-
+                  $ref: "./components/team.yaml#/TeamRiskResponse"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"
   /division/risk:
     get:
-      tags: [Divisions]
-      summary: Division risk metrics
-      operationId: getDivisionRisk
+      tags:
+        - Divisions
+      summary: Get Division Risk
+      operationId: get_division_risk_division_risk_get
       parameters:
         - name: division_id
           in: query
           required: false
           schema:
             type: integer
+            nullable: true
       responses:
         "200":
-          description: Division risk rows
+          description: Successful Response
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/DivisionRiskResponse"
-
+                  $ref: "./components/division.yaml#/DivisionRiskResponse"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"
   /people:
     get:
-      tags: [Persons]
-      summary: List people (optional team filter)
-      operationId: listPeople
+      tags:
+        - Persons
+      summary: List People
+      operationId: list_people_people_get
       parameters:
         - name: team_id
           in: query
           required: false
           schema:
             type: integer
+            nullable: true
       responses:
         "200":
-          description: People rows
+          description: Successful Response
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/PersonResponse"
-
+                  $ref: "./components/person.yaml#/PersonResponse"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"
   /person/{person_id}:
     get:
-      tags: [Persons]
-      summary: Get person by id
-      operationId: getPerson
+      tags:
+        - Persons
+      summary: Get Person
+      operationId: get_person_person__person_id__get
       parameters:
         - name: person_id
           in: path
@@ -240,21 +287,28 @@ paths:
             type: integer
       responses:
         "200":
-          description: Person row
+          description: Successful Response
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PersonResponse"
+                $ref: "./components/person.yaml#/PersonResponse"
         "404":
           description: Person not found
           content:
             application/json:
               schema:
                 $ref: "./components/common.yaml#/Error"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"
     patch:
-      tags: [Persons]
-      summary: Update in-office flag
-      operationId: updatePerson
+      tags:
+        - Persons
+      summary: Update Person
+      operationId: update_person_person__person_id__patch
       parameters:
         - name: person_id
           in: path
@@ -266,81 +320,23 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PersonUpdate"
+              $ref: "./components/person.yaml#/PersonUpdate"
       responses:
         "200":
-          description: Updated person
+          description: Successful Response
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PersonResponse"
+                $ref: "./components/person.yaml#/PersonResponse"
         "404":
           description: Person not found
           content:
             application/json:
               schema:
                 $ref: "./components/common.yaml#/Error"
-
-components:
-  schemas:
-    TeamRiskResponse:
-      type: object
-      properties:
-        team_id: { type: integer }
-        team_name: { type: string }
-        division_id: { type: integer }
-        division_name: { type: string }
-        staff_availability_percentage: { type: integer }
-        unassigned_baton_count: { type: integer }
-        delivery_delay_risk: { type: string }
-        overall_risk_score: { type: integer }
-      required:
-        - team_id
-        - team_name
-        - division_id
-        - division_name
-        - staff_availability_percentage
-        - unassigned_baton_count
-        - delivery_delay_risk
-        - overall_risk_score
-
-    DivisionRiskResponse:
-      type: object
-      properties:
-        division_id: { type: integer }
-        division_name: { type: string }
-        staff_availability_percentage: { type: integer }
-        batons_ready_for_handover: { type: integer }
-        batons_unassigned: { type: integer }
-        overall_risk_score: { type: integer }
-      required:
-        - division_id
-        - division_name
-        - staff_availability_percentage
-        - batons_ready_for_handover
-        - batons_unassigned
-        - overall_risk_score
-
-    PersonResponse:
-      type: object
-      properties:
-        id: { type: integer }
-        name: { type: string }
-        username: { type: string }
-        role: { type: string }
-        team_id: { type: integer }
-        in_office: { type: boolean }
-      required:
-        - id
-        - name
-        - username
-        - role
-        - team_id
-        - in_office
-
-    PersonUpdate:
-      type: object
-      properties:
-        in_office: { type: boolean }
-      required:
-        - in_office
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./components/common.yaml#/HTTPValidationError"

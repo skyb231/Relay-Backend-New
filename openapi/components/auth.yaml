@@ -3,14 +3,12 @@ LoginRequest:
   properties:
     username:
       type: string
-      example: engineer
     password:
       type: string
-      example: engineer123
   required:
     - username
     - password
-  
+
 LoginResponse:
   type: object
   properties:
@@ -20,10 +18,6 @@ LoginResponse:
       type: string
     role:
       type: string
-      enum:
-        - softeware_engineer
-        - team_lead
-        - resilience_manager
   required:
     - user_id
     - name

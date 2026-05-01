@@ -12,45 +12,72 @@ Baton:
       format: date-time
     project_id:
       type: integer
-      example: 2
+    team_id:
+      type: integer
+      nullable: true
+    project_name:
+      type: string
+      nullable: true
     owner_id:
       type: integer
-      example: 5
+    owner_name:
+      type: string
+      nullable: true
     successor_ids:
       type: array
       items:
         type: integer
-      example: [7, 9]
+      nullable: true
     title:
       type: string
-      example: Updating CI/CD config
     description:
       type: string
-      example: Add new stage to pipeline
+      nullable: true
     detailed_context:
       type: string
-      example: Adding a new sonarqube stage in the pipeline for code static analysis
+      nullable: true
     implementation_state:
       type: string
-      example: Still adding the config to the pipeline file
+      nullable: true
     repo_link:
       type: string
-      format: uri
-      example: https://github.com/example
+      nullable: true
     branch_name:
       type: string
-      example: feature/add-sonarqube-stage-to-pipeline
+      nullable: true
     daily_logs:
       type: array
       items:
         $ref: "#/DailyLogEntry"
+      nullable: true
     additional_resources:
       type: array
       items:
-        $ref: "#/AdditonalResources"
+        type: object
+        additionalProperties: true
+      nullable: true
     baton_status:
       type: string
-      example: in_progress
+    lifecycle_stage:
+      type: string
+    risk_label:
+      type: string
+    risk_score:
+      type: integer
+    documentation_completeness:
+      type: integer
+    dependencies:
+      type: string
+      nullable: true
+    related_systems:
+      type: string
+      nullable: true
+    troubleshooting_notes:
+      type: string
+      nullable: true
+    reconstruction_time:
+      type: integer
+      nullable: true
   required:
     - id
     - created_at
@@ -59,7 +86,11 @@ Baton:
     - owner_id
     - title
     - baton_status
-  
+    - lifecycle_stage
+    - risk_label
+    - risk_score
+    - documentation_completeness
+
 DailyLogEntry:
   type: object
   properties:
@@ -69,59 +100,68 @@ DailyLogEntry:
       example: 2026-04-04
     note:
       type: string
-      example: Finished retry logic and updated tests
+    author:
+      type: string
+      nullable: true
   required:
     - date
     - note
 
-DailyLogEntry:
-  type: object
-  properties:
-    type:
-      type: string
-      example: confluence
-    title:
-      type: string
-      example: Payment Failure Scenarios
-    url:
-      type: string
-      example: https://confluence.example.com/x/payment-scenarios
-  required:
-    - properties
-    - title
-    - url
-
 BatonUpdate:
   type: object
   properties:
+    owner_id:
+      type: integer
+      nullable: true
     successor_ids:
       type: array
       items:
         type: integer
+      nullable: true
     title:
       type: string
+      nullable: true
     description:
       type: string
+      nullable: true
     detailed_context:
       type: string
+      nullable: true
     implementation_state:
       type: string
+      nullable: true
+    dependencies:
+      type: string
+      nullable: true
+    related_systems:
+      type: string
+      nullable: true
+    troubleshooting_notes:
+      type: string
+      nullable: true
+    reconstruction_time:
+      type: integer
+      nullable: true
     repo_link:
       type: string
-      format: uri
+      nullable: true
     branch_name:
       type: string
+      nullable: true
     daily_logs:
       type: array
       items:
         $ref: "#/DailyLogEntry"
+      nullable: true
     additional_resources:
       type: array
       items:
-        $ref: "#/AdditonalResources"
+        type: object
+        additionalProperties: true
+      nullable: true
     baton_status:
       type: string
-      example: in_progress
+      nullable: true
 
 BatonCreate:
   type: object
@@ -131,42 +171,50 @@ BatonCreate:
       example: 1
     owner_id:
       type: integer
-      example: 2
     title:
       type: string
-      example: Legacy Payment Gateway Decommissioning
     baton_status:
       type: string
-      example: awaiting_handover
     successor_ids:
       type: array
       items:
         type: integer
-      example: [3, 4]
+      nullable: true
     description:
       type: string
-      example: Migrate the remaining enterprise traffic to the new gateway.
+      nullable: true
     detailed_context:
       type: string
-      example: Adapter layer is complete. Final client cutover remains.
+      nullable: true
     implementation_state:
       type: string
-      example: Ready for Migration
+      nullable: true
+    dependencies:
+      type: string
+      nullable: true
+    related_systems:
+      type: string
+      nullable: true
+    troubleshooting_notes:
+      type: string
+      nullable: true
+    reconstruction_time:
+      type: integer
+      nullable: true
     repo_link:
       type: string
-      format: uri
-      example: https://github.com/example/legacy-bridge
+      nullable: true
     branch_name:
       type: string
-      example: migration/enterprise-adapter-final
+      nullable: true
     additional_resources:
       type: array
       items:
         type: object
+        additionalProperties: true
+      nullable: true
   required:
     - project_id
     - owner_id
     - title
     - baton_status
-    - successor_ids
-    - description
