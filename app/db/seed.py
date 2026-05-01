@@ -626,7 +626,7 @@ def seed_db():
         payment_security_baton = Baton(
             project_id=payments_legacy_migration.id,
             owner_id=payment_engineer_4.id,
-            successor_ids=[payment_engineer_1.id, payment_resilience_manager.id],
+            successor_ids=[payment_engineer_1.id],
             title="Payment Data Encryption Standards Update",
             description="Upgrading encryption standards for payment data to comply with latest PCI DSS requirements.",
             baton_status="in_progress",
@@ -678,7 +678,7 @@ def seed_db():
         payment_team_lead_baton = Baton(
             project_id=payment_aws_project.id,
             owner_id=payment_team_lead.id,
-            successor_ids=[payment_resilience_manager.id],
+            successor_ids=[payment_engineer_1.id],
             title="Payment Platform Architecture Review",
             description="Leading architecture review for payment platform scalability improvements.",
             baton_status="completed",
