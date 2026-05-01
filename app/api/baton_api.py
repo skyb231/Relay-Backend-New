@@ -15,8 +15,9 @@ router = APIRouter()
 def determine_lifecycle_stage(baton: Baton) -> str:
     has_description = bool(baton.description and baton.description.strip())
     has_successors = bool(baton.successor_ids and len(baton.successor_ids) > 0)
+    has_related_systems = _has_related_systems_content(baton)
 
-    return "baton" if has_description and has_successors else "imported_ticket"
+    return "baton" if has_description and has_successors and has_related_systems else "imported_ticket"
 
 
 def _normalize_text(value) -> str:
@@ -129,6 +130,8 @@ def calculate_baton_risk(baton: Baton) -> tuple[int, str]:
             score = min(max(score, 40), 62)
         else:
             score = max(score, 66)
+        if doc_pct < 60:
+            score = max(score, 40)
 
     if status in {"enrich_ticket", "enrich"} and successor_count == 0 and doc_pct >= 75:
         score = min(max(score, 44), 64)
